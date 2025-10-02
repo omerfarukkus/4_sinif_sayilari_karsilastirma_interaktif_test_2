@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4. Sınıf Doğal Sayıları Karşılaştırma Testi</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Quicksand Font CDN -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons for Hearts -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Global Styles & Font */
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f7f9fc; /* Light, clean background */
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        /* Main Quiz Container - Modern Card Design */
+        .quiz-card {
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            max-width: 650px;
+            width: 100%;
+        }
+
+        /* Question Card inside main card */
+        .question-box {
+            background-color: #fff;
+            border-radius: 15px;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            padding: 24px;
+            position: relative;
+        }
+
+        /* Vertical separator line */
+        .question-box::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 10%;
+            bottom: 10%;
+            width: 4px;
+            background-color: #F87171; /* Red line color */
+            border-radius: 2px;
+        }
+
+        /* Option Button Styles */
+        .option-button {
+            transition: all 0.2s ease-in-out;
+            border-radius: 12px;
+            border: 2px solid #e0e0e0;
+            color: #1a202c;
+            background-color: #fff;
+            font-weight: 600;
+            text-align: left;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-button:hover:not(:disabled) {
+            background-color: #f0f4ff;
+            border-color: #6366f1;
+        }
+
+        .correct-answer {
+            background-color: #D1FAE5 !important; /* Light Green */
+            border-color: #10B981 !important; /* Green */
+        }
+
+        .incorrect-answer {
+            background-color: #FEE2E2 !important; /* Light Red */
+            border-color: #EF4444 !important; /* Red */
+        }
+
+        /* Option Letter (A, B, C, D) Styling */
+        .option-letter {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 16px;
+            font-weight: 800;
+            color: #fff;
+            border-radius: 50%;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        /* Dynamic Colors for A, B, C, D */
+        .color-A { background-color: #FBBF24; } /* Amber */
+        .color-B { background-color: #60A5FA; } /* Blue */
+        .color-C { background-color: #34D399; } /* Emerald */
+        .color-D { background-color: #F87171; } /* Red */
+        
+        /* Feedback Message Styling */
+        #feedback-message {
+            transition: opacity 0.3s ease-in-out;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Heart Icon Styling to match design - Now always solid red if alive */
+        #lives-display i {
+            color: #EF4444; /* Brighter Red */
+            fill: #EF4444;
+            width: 30px;
+            height: 30px;
+        }
+
+        /* Empty heart styling for lost lives */
+        #lives-display .empty-heart {
+            color: #E5E7EB; /* Light Gray for empty heart */
+            fill: none;
+            stroke: #9CA3AF; /* Gray stroke for better contrast when empty */
+            stroke-width: 2px;
+        }
+
+        /* Highlighted text style (red and bold) */
+        .highlight {
+            color: #EF4444; /* Red color */
+            font-weight: 800; /* Extra bold */
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="quiz-container" class="quiz-card p-6 md:p-10">
+        
+        <!-- Status Bar (Lives, Score, Progress) -->
+        <div class="flex flex-col mb-6 space-y-4">
+            <div class="flex justify-between items-center">
+                <div id="lives-display" class="flex space-x-2">
+                    <!-- Hearts -->
+                </div>
+                <div id="score-display-container" class="px-4 py-1 bg-yellow-300 rounded-full font-extrabold text-gray-800 text-lg">
+                    Puan: <span id="score-display">0</span>
+                </div>
+            </div>
+            
+            <!-- Progress Bar and Counter -->
+            <div class="flex items-center space-x-4">
+                <span class="text-gray-500 font-semibold text-sm">İlerleme</span>
+                <div class="flex-1 h-2 bg-gray-200 rounded-full">
+                    <div id="progress-bar" class="h-2 bg-blue-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                </div>
+                <span class="text-gray-800 font-bold text-sm" id="question-counter">Soru 1/12</span>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area" class="text-center">
+            <div id="question-box" class="question-box mb-8">
+                <h2 id="question-text" class="text-xl md:text-2xl font-bold text-gray-800 leading-relaxed text-left pl-4">
+                    Test Yükleniyor...
+                </h2>
+            </div>
+            
+            <div id="options-container" class="grid grid-cols-1 gap-3">
+                <!-- Options will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Result Area (Initially Hidden) -->
+        <div id="result-area" class="text-center hidden p-4">
+            <h2 class="text-3xl md:text-4xl font-extrabold text-indigo-600 mb-4">Sınav Sonucu</h2>
+            <p class="text-gray-700 text-xl mb-6">Tebrikler, testi tamamladın!</p>
+            <div id="star-rating" class="flex justify-center space-x-2 mb-8 text-5xl">
+                <!-- Stars will be inserted here -->
+            </div>
+            <p class="text-xl text-gray-700 mb-2">Doğru Sayısı: <span id="final-correct" class="font-extrabold text-green-600"></span></p>
+            <p class="text-xl text-gray-700 mb-6">Yanlış Sayısı: <span id="final-incorrect" class="font-extrabold text-red-600"></span></p>
+
+            <button onclick="startGame()" class="mt-4 px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg transition duration-200 transform hover:scale-[1.02]">
+                Tekrar Oyna
+            </button>
+        </div>
+
+        <!-- Feedback Message (Toast/Overlay) -->
+        <div id="feedback-message" class="fixed inset-0 flex items-center justify-center opacity-0">
+            <div id="feedback-content" class="px-8 py-4 rounded-xl text-white font-extrabold text-3xl shadow-2xl transform scale-100">
+                <!-- Feedback text here -->
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        // --- 1. QUIZ DATA (12 QUESTIONS - Sayılar Değiştirildi ve Vurgular Kırmızı Yapıldı) ---
+        const questions = [
+            {
+                // En büyük sayıyı bulma
+                text: "Aşağıdaki doğal sayılardan hangisi <span class='highlight'>en büyüktür</span>?",
+                options: ["21.842", "21.482", "22.019", "21.999"],
+                correctIndex: 2 // 22.019
+            },
+            {
+                // Küçük olan en büyük sayıyı bulma
+                text: "39.540 sayısından <span class='highlight'>küçük olan en büyük</span> sayı kaçtır?",
+                options: ["39.539", "39.541", "39.499", "39.000"],
+                correctIndex: 0 // 39.539
+            },
+            {
+                // Büyükten küçüğe sıralama
+                text: "\"72.045, 71.999, 72.105\" sayıları <span class='highlight'>büyükten küçüğe</span> nasıl sıralanır?",
+                options: ["71.999 > 72.045 > 72.105", "72.105 > 72.045 > 71.999", "72.045 > 72.105 > 71.999", "72.105 > 71.999 > 72.045"],
+                correctIndex: 1 // 72.105 > 72.045 > 71.999
+            },
+            {
+                // Aralıktaki en küçük sayıyı bulma
+                text: "$68.750 < A < 68.755$ sıralamasında A yerine gelebilecek en <span class='highlight'>küçük</span> doğal sayı kaçtır?",
+                options: ["68.749", "68.751", "68.754", "68.756"],
+                correctIndex: 1 // 68.751
+            },
+            {
+                // Yanlış karşılaştırmayı bulma
+                text: "Aşağıdaki karşılaştırmalardan hangisi <span class='highlight'>yanlıştır</span>?",
+                options: ["95.001 > 94.999", "10.100 < 10.010", "44.550 = 44.550", "31.200 < 31.201"],
+                correctIndex: 1 // 10.100 < 10.010 (Yanlış ifade, doğru olan >)
+            },
+            {
+                // Rakamları farklı en küçük sayı
+                text: "Rakamları <span class='highlight'>farklı</span> 6 basamaklı <span class='highlight'>en küçük</span> doğal sayı kaçtır?",
+                options: ["100.000", "102.345", "102.000", "102.300"],
+                correctIndex: 1 // 102.345
+            },
+            {
+                // En küçük basamak değerine sahip rakamı bulma (binler basamağı)
+                text: "Hangi sayının <span class='highlight'>binler basamağındaki</span> rakam en küçüktür?",
+                options: ["34.801", "15.999", "92.000", "57.111"],
+                correctIndex: 2 // 92.000 (Binler basamağı 2, diğerleri 4, 5, 7'dir.)
+            },
+            {
+                // Büyük olan en küçük tek sayıyı bulma
+                text: "50.099 sayısından küçük olan en büyük <span class='highlight'>tek</span> doğal sayı kaçtır?",
+                options: ["50.100", "50.097", "50.098", "50.090"],
+                correctIndex: 1 // 50.097
+            },
+            {
+                // En yakın sayıyı bulma
+                text: "Aşağıdaki sayılardan hangisi 6 basamaklı en küçük sayıya <span class='highlight'>en yakındır</span>?",
+                options: ["99.998", "90.000", "100.005", "110.000"],
+                correctIndex: 0 // 99.998 (100.000'e 2 birim uzaklıkta)
+            },
+            {
+                // Boşluk doldurma (Yazılamaz)
+                text: "$82.400 < 82. \\square 99$ karşılaştırmasının doğru olması için $\\square$ yerine hangi rakam <span class='highlight'>yazılamaz</span>?",
+                options: ["4", "5", "3", "6"],
+                correctIndex: 2 // 3 (3 yazılırsa 82.400 < 82.399 yanlış olur)
+            },
+            {
+                // Sıralamada ortadaki sayıyı bulma (Büyükten Küçüğe)
+                text: "$10.408, 10.840, 10.084$ sayıları <span class='highlight'>büyükten küçüğe</span> sıralandığında ortadaki sayı hangisi olur?",
+                options: ["10.840", "10.408", "10.084", "Hepsi Farklı"],
+                correctIndex: 1 // 10.408 (Sıralama: 10.840 > 10.408 > 10.084)
+            },
+            {
+                // Yazılışı rakamla karşılaştırma
+                text: "<span class='highlight'>Doksan dokuz bin iki yüz</span> sayısının rakamlarla yazılışı, $99.002$ sayısından küçük müdür, büyük müdür?",
+                options: ["99.200 < 99.002", "99.200 > 99.002", "99.200 = 99.002", "99.002'den küçük olamaz"],
+                correctIndex: 1 // 99.200 > 99.002
+            }
+        ];
+
+        const optionLetters = ['A', 'B', 'C', 'D'];
+        const optionColorsClasses = ['color-A', 'color-B', 'color-C', 'color-D'];
+        
+        // --- 2. GAME STATE VARIABLES ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let lives = 4;
+        const maxLives = 4;
+        const totalQuestions = questions.length;
+        const pointsPerCorrectAnswer = 10; // Yeni puanlama kuralı
+
+        // --- 3. DOM ELEMENTS ---
+        const questionArea = document.getElementById('question-area');
+        const resultArea = document.getElementById('result-area');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const livesDisplay = document.getElementById('lives-display');
+        const scoreDisplay = document.getElementById('score-display');
+        const questionCounter = document.getElementById('question-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const feedbackContent = document.getElementById('feedback-content');
+        
+        // --- 4. CORE GAME FUNCTIONS ---
+
+        /**
+         * Başlangıçta oyunu sıfırlar ve ilk soruyu yükler.
+         */
+        function startGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            lives = maxLives;
+            questionArea.classList.remove('hidden');
+            resultArea.classList.add('hidden');
+            updateUI();
+            loadQuestion();
+        }
+
+        /**
+         * Mevcut soruyu ve seçenekleri ekrana yükler.
+         */
+        function loadQuestion() {
+            if (currentQuestionIndex >= totalQuestions) {
+                endGame();
+                return;
+            }
+
+            const q = questions[currentQuestionIndex];
+            // Highlighted text is inserted via innerHTML
+            questionText.innerHTML = q.text; 
+            optionsContainer.innerHTML = ''; // Clear previous options
+
+            q.options.forEach((optionText, index) => {
+                const button = document.createElement('button');
+                
+                // Create the option letter circle (A, B, C, D)
+                const letterSpan = document.createElement('span');
+                letterSpan.textContent = optionLetters[index];
+                letterSpan.className = `option-letter ${optionColorsClasses[index]}`;
+                
+                // Create the option text container
+                const textSpan = document.createElement('span');
+                textSpan.textContent = optionText;
+
+                button.appendChild(letterSpan);
+                button.appendChild(textSpan);
+
+                button.className = `option-button w-full transition duration-200`;
+                button.onclick = () => handleAnswer(index, button);
+                button.setAttribute('data-index', index);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        /**
+         * Kullanıcının verdiği cevabı işler, puanı ve canları günceller.
+         * @param {number} selectedIndex - Seçilen seçeneğin indeksi.
+         * @param {HTMLButtonElement} selectedButton - Seçilen buton elementi.
+         */
+        function handleAnswer(selectedIndex, selectedButton) {
+            // Disable all buttons to prevent double-clicking or changing answer
+            Array.from(optionsContainer.children).forEach(btn => btn.disabled = true);
+
+            const q = questions[currentQuestionIndex];
+            const isCorrect = selectedIndex === q.correctIndex;
+
+            // Highlight the selected option
+            selectedButton.classList.add(isCorrect ? 'correct-answer' : 'incorrect-answer');
+
+            showFeedback(isCorrect);
+
+            if (isCorrect) {
+                // Her doğru cevap için 10 puan ekle
+                score += pointsPerCorrectAnswer;
+            } else {
+                lives--;
+                // Also highlight the correct answer
+                const correctButton = Array.from(optionsContainer.children).find(btn => 
+                    parseInt(btn.getAttribute('data-index')) === q.correctIndex
+                );
+                if (correctButton) {
+                    correctButton.classList.add('correct-answer');
+                }
+            }
+
+            updateUI();
+
+            // Automatic transition after a short delay
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (lives <= 0) {
+                    endGame();
+                } else {
+                    loadQuestion();
+                }
+            }, 1500); // 1.5 saniye bekleme süresi
+        }
+
+        /**
+         * Doğru/Yanlış uyarısını ekranda gösterir.
+         * @param {boolean} isCorrect - Cevabın doğru olup olmadığı.
+         */
+        function showFeedback(isCorrect) {
+            feedbackContent.textContent = isCorrect ? 'DOĞRU! ✅' : 'YANLIŞ! ❌';
+            feedbackContent.className = `px-8 py-4 rounded-xl font-extrabold text-3xl shadow-2xl transform scale-100 ${isCorrect ? 'bg-green-600' : 'bg-red-600'}`;
+            feedbackMessage.classList.remove('opacity-0');
+            
+            // Hide feedback after a short duration
+            setTimeout(() => {
+                feedbackMessage.classList.add('opacity-0');
+            }, 1200);
+        }
+
+        /**
+         * Can, puan ve ilerleme durumunu günceller.
+         */
+        function updateUI() {
+            // Update Lives Display (Hearts)
+            livesDisplay.innerHTML = '';
+            for (let i = 0; i < maxLives; i++) {
+                const icon = document.createElement('i');
+                icon.setAttribute('data-lucide', 'heart');
+                // Can varsa dolu kırmızı, yoksa gri/dolgusuz kalp
+                icon.className = `w-8 h-8 ${i < lives ? 'fill-current' : 'empty-heart'}`;
+                livesDisplay.appendChild(icon);
+            }
+            lucide.createIcons(); // Re-render Lucide icons
+
+            // Update Score Display
+            scoreDisplay.textContent = score;
+
+            // Update Progress Bar
+            const progress = (currentQuestionIndex / totalQuestions) * 100;
+            progressBar.style.width = `${progress}%`;
+            
+            // Update Question Counter
+            const currentQNumber = currentQuestionIndex < totalQuestions ? currentQuestionIndex + 1 : totalQuestions;
+            questionCounter.textContent = `Soru ${currentQNumber}/${totalQuestions}`;
+        }
+
+        /**
+         * Oyunu bitirir ve sonuçları gösterir.
+         */
+        function endGame() {
+            questionArea.classList.add('hidden');
+            resultArea.classList.remove('hidden');
+
+            const correctCount = score / pointsPerCorrectAnswer;
+            const incorrectCount = totalQuestions - correctCount;
+            const percentage = (correctCount / totalQuestions) * 100;
+            let stars = 0;
+
+            if (percentage >= 80) {
+                stars = 3;
+            } else if (percentage >= 50) {
+                stars = 2;
+            } else if (percentage > 0) {
+                stars = 1;
+            }
+
+            document.getElementById('final-correct').textContent = correctCount;
+            document.getElementById('final-incorrect').textContent = incorrectCount;
+            
+            // Display Stars
+            const starRating = document.getElementById('star-rating');
+            starRating.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const icon = document.createElement('i');
+                icon.setAttribute('data-lucide', 'star');
+                icon.className = `w-10 h-10 transition-colors duration-300 ${i < stars ? 'text-yellow-400 fill-current' : 'text-gray-300'}`;
+                starRating.appendChild(icon);
+            }
+            lucide.createIcons(); // Re-render Lucide icons
+        }
+
+        // --- 5. INITIALIZATION ---
+        // Start the game when the window loads
+        window.onload = function() {
+            startGame();
+        };
+
+    </script>
+</body>
+</html>
